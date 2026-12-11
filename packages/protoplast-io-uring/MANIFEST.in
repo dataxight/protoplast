@@ -2,3 +2,4 @@ include LICENSE README.md setup.py
 recursive-include src *.c
 recursive-include ci *.sh
 recursive-include tests *.py
+recursive-include examples *.py
