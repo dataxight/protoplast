@@ -1,0 +1,53 @@
+name: io_uring loader wheels
+
+# Builds packages/protoplast-io-uring. Publishes when a tag io-uring-v* is pushed; on a pull request that touches
+# the package it only builds and tests.
+on:
+  push:
+    tags: ["io-uring-v*"]
+  pull_request:
+    paths: ["packages/protoplast-io-uring/**", ".github/workflows/io-uring-wheels.yml"]
+
+jobs:
+  wheels:
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-24.04, arch: x86_64}
+          - {os: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pypa/cibuildwheel@v3.2.1
+        with:
+          package-dir: packages/protoplast-io-uring
+        env:
+          CIBW_BUILD: cp312-manylinux_${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run build --sdist packages/protoplast-io-uring
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: packages/protoplast-io-uring/dist/*.tar.gz
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/io-uring-v')
+    needs: [wheels, sdist]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@v6
+      - run: uv publish dist/*
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}

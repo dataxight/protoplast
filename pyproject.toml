@@ -41,6 +41,9 @@ dependencies = [
 requires-python = ">= 3.10"
 
 [project.optional-dependencies]
+io_uring = [
+    "protoplast-io-uring>=0.1.0; sys_platform == 'linux'",  # protoplast.fast_reader, prebuilt wheels
+]
 test = [
     "coverage",  # testing
     "pytest",  # testing

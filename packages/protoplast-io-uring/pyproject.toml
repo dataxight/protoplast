@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "protoplast-io-uring"
+version = "0.1.0"
+description = "Fast .h5ad data loader for PROTOplast: io_uring reads, threaded inflate, batches built on the GPU"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "DataXight Solutions", email = "solutions@dataxight.com"}]
+requires-python = ">=3.10"
+dependencies = ["numpy", "h5py>=3.8", "torch>=2.5.0"]
+classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: C", "Programming Language :: Python :: 3"]
+
+[project.optional-dependencies]
+test = ["pytest", "anndata", "scipy"]
+
+[project.urls]
+homepage = "https://github.com/dataxight/protoplast"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+protoplast_io_uring = ["*.c"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# One wheel per CPU architecture serves every Python version: the C code is loaded with ctypes, not as an extension.
+[tool.cibuildwheel]
+build = "cp312-manylinux_x86_64 cp312-manylinux_aarch64"
+before-all = "bash {package}/ci/build_libdeflate.sh"
+environment = {LIBDEFLATE_STATIC = "/opt/libdeflate/lib64/libdeflate.a", LIBDEFLATE_INCLUDE = "/opt/libdeflate/include"}
+test-requires = ["pytest", "anndata", "scipy"]
+test-command = "pytest {package}/tests"
