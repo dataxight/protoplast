@@ -1,3 +1,19 @@
+/*
+ *   Copyright 2026 DataXight, Inc.
+ *
+ *   Licensed under the Apache License, Version 2.0 (the "License");
+ *   you may not use this file except in compliance with the License.
+ *   You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *   Unless required by applicable law or agreed to in writing, software
+ *   distributed under the License is distributed on an "AS IS" BASIS,
+ *   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *   See the License for the specific language governing permissions and
+ *   limitations under the License.
+ */
+
 /* Inflate many zlib streams (HDF5 gzip chunks) at once, each to its own place in one caller-owned buffer.
  *
  *   long fr_inflate(long n, const long *src, const long *slen, const long *dst, const long *dlen,

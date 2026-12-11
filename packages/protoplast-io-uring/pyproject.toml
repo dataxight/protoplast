@@ -28,7 +28,8 @@ protoplast_io_uring = ["*.c"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-# One wheel per CPU architecture serves every Python version: the C code is loaded with ctypes, not as an extension.
+# One wheel per CPU architecture serves every Python version: the C code (_fastread.c and
+# _inflate.c, built into _native.so) is loaded with ctypes, not as a Python extension.
 # The tests are not run in the build container: Docker's default security profile blocks io_uring. The workflow
 # installs the finished wheel on the runner itself and tests it there, on the oldest and newest supported Python.
 [tool.cibuildwheel]

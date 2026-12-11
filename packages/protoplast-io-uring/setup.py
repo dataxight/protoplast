@@ -1,4 +1,19 @@
-"""Builds the two C files into one shared library inside the package.
+#   Copyright 2026 DataXight, Inc.
+#
+#   Licensed under the Apache License, Version 2.0 (the "License");
+#   you may not use this file except in compliance with the License.
+#   You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Unless required by applicable law or agreed to in writing, software
+#   distributed under the License is distributed on an "AS IS" BASIS,
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#   See the License for the specific language governing permissions and
+#   limitations under the License.
+
+"""Builds the two C files, _fastread.c (io_uring reads) and _inflate.c (threaded unpacking), into one shared library,
+_native.so, inside the package.
 
 The library is loaded with ctypes, so the wheel is tied to Linux and the CPU but not to a Python version: it is tagged
 py3-none-<platform>. Set LIBDEFLATE_STATIC to a libdeflate.a (built with -fPIC) to link it in, as the release wheels do;

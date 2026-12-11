@@ -188,7 +188,8 @@ pieces one at a time and unpacks them on one thread; that is the whole bottlenec
 
 ## Wheels and building
 
-The C code (two files, about 220 lines) is loaded with `ctypes`, so one wheel per CPU architecture serves every
+The C code is two files, about 220 lines together: `_fastread.c` (the io_uring reads) and `_inflate.c` (unpacking and
+gathering on many threads). They are built into one library, `_native.so`, which is loaded with `ctypes`, so one wheel per CPU architecture serves every
 Python version (`py3-none-manylinux_2_17_x86_64` and `..._aarch64`, about 35 KB each). libdeflate is linked in
 statically; the only libraries needed at run time are libc and zlib.
 
@@ -200,6 +201,6 @@ pipx run cibuildwheel --platform linux packages/protoplast-io-uring      # what 
 tag `io-uring-v*` is pushed. The tests run on the runner, not in the build container, because Docker blocks
 io_uring by default.
 
-From a source checkout (`pip install -e packages/protoplast-io-uring`) the C files are compiled on first use
+From a source checkout (`pip install -e packages/protoplast-io-uring`) `_fastread.c` and `_inflate.c` are compiled on first use
 into the cache folder; that needs a C compiler and zlib headers, and uses the system libdeflate when there is one.
 The package can also be used without PROTOplast: `from protoplast_io_uring import H5ad, Loader`.
