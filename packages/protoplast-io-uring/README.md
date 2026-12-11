@@ -8,7 +8,7 @@ pip install "protoplast[io_uring]"
 ```
 
 ```python
-from protoplast.fast_reader import H5ad, Loader
+from protoplast.io_uring_reader import H5ad, Loader
 
 files = [H5ad(p, obs=["drug", "cell_line"]) for p in paths]
 for x, obs, cells in Loader(files, batch_size=256, genes=my_genes, normalize=1e4):
@@ -30,7 +30,7 @@ version (`py3-none-manylinux_2_17_x86_64`, about 36 KB). libdeflate is linked in
 needed at run time are libc and zlib.
 
 ```
-pipx run cibuildwheel packages/protoplast-io-uring      # what the release workflow runs
+pipx run cibuildwheel --platform linux packages/protoplast-io-uring      # what the release workflow runs
 ```
 
 From a source checkout (`pip install -e packages/protoplast-io-uring`) the C files are compiled on first use instead,

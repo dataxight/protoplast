@@ -14,7 +14,7 @@
 
 """The io_uring data loader, an optional part of PROTOplast: `pip install protoplast[io_uring]` (Linux).
 
-    from protoplast.fast_reader import H5ad, Loader
+    from protoplast.io_uring_reader import H5ad, Loader
     files = [H5ad(p, obs=["drug", "cell_line"]) for p in paths]
     for x, obs, cells in Loader(files, batch_size=256, genes=my_genes, normalize=1e4):
         ...   # x: (256, len(my_genes)) float32 on the GPU
@@ -27,7 +27,7 @@ try:
     from protoplast_io_uring import H5ad, Loader, __version__, backend
 except ImportError as e:  # pragma: no cover
     raise ImportError(
-        "protoplast.fast_reader needs the optional io_uring loader: pip install 'protoplast[io_uring]' (Linux only)"
+        "protoplast.io_uring_reader needs the optional io_uring loader: pip install 'protoplast[io_uring]' (Linux only)"
     ) from e
 
 __all__ = ["H5ad", "Loader", "backend"]

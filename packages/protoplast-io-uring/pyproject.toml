@@ -29,9 +29,9 @@ protoplast_io_uring = ["*.c"]
 testpaths = ["tests"]
 
 # One wheel per CPU architecture serves every Python version: the C code is loaded with ctypes, not as an extension.
+# The tests are not run in the build container: Docker's default security profile blocks io_uring. The workflow
+# installs the finished wheel on the runner itself and tests it there, on the oldest and newest supported Python.
 [tool.cibuildwheel]
 build = "cp312-manylinux_x86_64 cp312-manylinux_aarch64"
 before-all = "bash {package}/ci/build_libdeflate.sh"
 environment = {LIBDEFLATE_STATIC = "/opt/libdeflate/lib64/libdeflate.a", LIBDEFLATE_INCLUDE = "/opt/libdeflate/include"}
-test-requires = ["pytest", "anndata", "scipy"]
-test-command = "pytest {package}/tests"

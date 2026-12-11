@@ -1,16 +1,18 @@
 name: io_uring loader wheels
 
-# Builds packages/protoplast-io-uring. Publishes when a tag io-uring-v* is pushed; on a pull request that touches
-# the package it only builds and tests.
+# Builds and tests packages/protoplast-io-uring whenever it changes. Publishes when a tag io-uring-v* is pushed.
 on:
   push:
     tags: ["io-uring-v*"]
+    branches: ["**"]
+    paths: ["packages/protoplast-io-uring/**", ".github/workflows/io-uring-wheels.yml"]
   pull_request:
     paths: ["packages/protoplast-io-uring/**", ".github/workflows/io-uring-wheels.yml"]
 
 jobs:
   wheels:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {os: ubuntu-24.04, arch: x86_64}
@@ -28,6 +30,32 @@ jobs:
           name: wheels-${{ matrix.arch }}
           path: wheelhouse/*.whl
 
+  # The same wheel on the oldest and the newest Python, on the runner itself, where io_uring is allowed.
+  test:
+    needs: wheels
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels-${{ matrix.os == 'ubuntu-24.04' && 'x86_64' || 'aarch64' }}
+          path: wheelhouse
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the wheel and test it
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install wheelhouse/*.whl pytest anndata scipy
+          cd packages/protoplast-io-uring/tests   # away from src/, so the installed wheel is what gets imported
+          python -c "import protoplast_io_uring as p, protoplast_io_uring.reader as r; print(r.lib()._name); assert r.lib()._name.endswith('_native.so') and p.backend() == 'libdeflate'"
+          pytest -q .
+
   sdist:
     runs-on: ubuntu-24.04
     steps:
@@ -40,7 +68,7 @@ jobs:
 
   publish:
     if: startsWith(github.ref, 'refs/tags/io-uring-v')
-    needs: [wheels, sdist]
+    needs: [test, sdist]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
